@@ -21,13 +21,11 @@ class Tower:
         # Temporary size until you use sprites
         self.radius = 20
 
-
     def update(self, dt, enemies):
         if self.cooldown_timer >= self.cooldown:
             self.attack(enemies)
         else:
             self.cooldown_timer += dt
-
 
     def attack(self, enemies):
         for enemy in enemies:
@@ -44,7 +42,6 @@ class Tower:
                 self.cooldown_timer = 0
                 return
 
-
     def draw(self, screen):
         """
         Draws the tower.
@@ -52,8 +49,5 @@ class Tower:
         """
 
         pygame.draw.circle(
-            screen,
-            (70, 120, 220),
-            (self.position_x, self.position_y),
-            self.radius
+            screen, (70, 120, 220), (self.position_x, self.position_y), self.radius
         )

@@ -2,146 +2,174 @@ class Wave:
     """
     Represents one wave of enemies.
 
-    Each wave tracks:
-    - total number of enemies
-    - how many enemies have spawned
-    - time between enemy spawns
-    - timer for when the next enemy should spawn
-    - whether all enemies have been spawned
-    - whether the entire wave is finished
+    A wave contains multiple enemy groups.
+
+    Each group can have:
+    - enemy type
+    - amount to spawn
+    - interval between spawns
+    - delay before moving to the next group
     """
 
-    def __init__(self, interval, duration, enemies=30):
-        """
-        Runs whenever we create a new wave.
+    def __init__(self, duration, enemy_data):
 
-        Example:
-        wave = Wave(interval=1.0, duration=60, enemies=30)
+        self.duration = duration
+        self.enemy_data = enemy_data
 
-        interval:
-        Time in seconds between enemy spawns.
-
-        duration:
-        Maximum amount of time the wave can last.
-
-        enemies:
-        Total number of enemies in the wave.
-        """
-
-        # Total enemies that this wave should spawn
-        self.total_enemies = enemies
-
-        # Number of enemies that have spawned so far
+        # Total amount of enemies in this wave
+        self.total_enemies = sum(group["count"] for group in enemy_data)
+        self.enemies_alive = self.total_enemies
+        # Total spawned across the entire wave
         self.spawned_enemies = 0
 
-        # Time in seconds between enemy spawns
-        self.interval = interval
+        # Which enemy group we're currently spawning
+        self.current_group_index = 0
 
-        # Tracks time since the last enemy spawned
+        # How many enemies from the current group have spawned
+        self.spawned_in_group = 0
+
+        # Time since the last enemy spawned
         self.spawn_timer = 0
 
-        # Tracks total time since the wave started
+        # Total wave timer
         self.wave_timer = 0
 
-        # Maximum duration of the wave
-        self.duration = duration
+        # Delay between groups
+        self.delay_timer = 0
+        self.current_delay = 0
+        self.waiting_for_next_group = False
 
-        # True once every enemy in the wave has been spawned
         self.finished_spawning = False
-
-        # True once the entire wave is finished
         self.finished = False
-
 
     def update(self, dt):
         """
-        Updates the wave every frame.
-
-        dt is the amount of time in seconds
-        since the previous frame.
+        Updates all wave timers.
         """
 
-        # If the wave is already finished,
-        # don't update any timers.
         if self.finished:
             return
 
-        # Increase total wave timer
         self.wave_timer += dt
 
-        # Only increase spawn timer if enemies are still being spawned
-        if not self.finished_spawning:
+        if self.finished_spawning:
+            return
+
+        # If we're waiting between enemy groups
+        if self.waiting_for_next_group:
+            self.delay_timer += dt
+
+        else:
             self.spawn_timer += dt
 
-
-    def should_spawn_enemy(self):
+    def get_enemy_to_spawn(self):
         """
-        Returns True when enough time has passed
-        to spawn another enemy.
+        Returns an enemy ID when an enemy should spawn.
+
+        Example:
+        "basic"
+        "freezer"
+
+        Returns None if nothing should spawn yet.
         """
 
-        # Don't spawn enemies if the wave is already over
         if self.finished:
-            return False
+            return None
 
-        # Don't spawn enemies if all enemies have already spawned
         if self.finished_spawning:
-            return False
+            return None
 
-        # Spawn once the interval has been reached
-        if self.spawn_timer >= self.interval:
-            return True
+        # Make sure the group exists
+        if self.current_group_index >= len(self.enemy_data):
+            self.finished_spawning = True
+            return None
 
-        return False
+        # Handle delay between groups
+        if self.waiting_for_next_group:
 
+            if self.delay_timer < self.current_delay:
+                return None
+
+            # Delay is finished
+            self.waiting_for_next_group = False
+            self.delay_timer = 0
+            self.spawn_timer = 0
+
+        current_group = self.enemy_data[self.current_group_index]
+
+        # First enemy of a group can spawn immediately
+        if self.spawned_in_group == 0:
+            return current_group["enemy"]
+
+        # Remaining enemies use the group's interval
+        if self.spawn_timer >= current_group["interval"]:
+            return current_group["enemy"]
+
+        return None
 
     def enemy_spawned(self):
         """
-        Called whenever an enemy is spawned.
-
-        It:
-        - increases spawned_enemies
-        - resets the spawn timer
-        - checks if all enemies have spawned
+        Called after main.py successfully spawns the enemy.
         """
 
-        # If we're already done spawning,
-        # there is nothing to do.
         if self.finished_spawning:
             return
 
-        self.spawned_enemies += 1
+        current_group = self.enemy_data[self.current_group_index]
 
-        # Reset timer for the next spawn
+        self.spawned_enemies += 1
+        self.spawned_in_group += 1
+
+        # Restart interval timer
         self.spawn_timer = 0
 
-        # If we've spawned all enemies,
-        # stop spawning.
-        if self.spawned_enemies >= self.total_enemies:
-            self.finished_spawning = True
+        # Check if current group is complete
+        if self.spawned_in_group >= current_group["count"]:
+
+            delay_after = current_group.get("delay_after", 0)
+
+            # Move to next group
+            self.current_group_index += 1
+            self.spawned_in_group = 0
+
+            # Check whether there are any groups left
+            if self.current_group_index >= len(self.enemy_data):
+                self.finished_spawning = True
+                return
+
+            # Wait before next group if needed
+            if delay_after > 0:
+                self.waiting_for_next_group = True
+                self.current_delay = delay_after
+                self.delay_timer = 0
 
     def get_time_remaining(self):
         """
-        Used for HUD, returns remaining time.
-        """
-        time_remaining = self.duration - self.wave_timer
-        return time_remaining
-    def check_finished(self, enemies_alive):
-        """
-        Ends the wave if either:
-        - all enemies have spawned and none are alive
-        - the wave duration has expired
-
-        Existing enemies do not despawn when the duration ends.
+        Returns remaining wave time.
         """
 
-        # End because maximum duration was reached
+        return max(0, self.duration - self.wave_timer)
+
+    def enemy_dead(self):
+        self.enemies_alive -= 1
+
+    def check_finished(self):
+        """
+        Wave ends when:
+
+        - duration expires
+
+        OR
+
+        - all enemies have spawned
+        - and no enemies remain alive
+        """
+
         if self.wave_timer >= self.duration:
             self.finished = True
             return True
 
-        # End because every enemy spawned and all are dead
-        if self.finished_spawning and enemies_alive == 0:
+        if self.finished_spawning and self.enemies_alive == 0:
             self.finished = True
             return True
 

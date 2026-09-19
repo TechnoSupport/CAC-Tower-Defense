@@ -1,0 +1,28 @@
+{
+  "towers": [
+    {
+      "id": "basic",
+      "name": "Basic",
+      "cost": 50,
+      "range": 180,
+      "damage": 50,
+      "cooldown": 0.75
+    },
+    {
+      "id": "sniper",
+      "name": "Sniper",
+      "cost": 100,
+      "range": 300,
+      "damage": 60,
+      "cooldown": 2.0
+    },
+    {
+      "id": "rapid",
+      "name": "Rapid",
+      "cost": 75,
+      "range": 140,
+      "damage": 10,
+      "cooldown": 0.25
+    }
+  ]
+}

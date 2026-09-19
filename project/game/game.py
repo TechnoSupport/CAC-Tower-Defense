@@ -1,0 +1,1 @@
+# eventually move game state logic here. Its in main.py now but it will get crowded fast.

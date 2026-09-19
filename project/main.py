@@ -1,14 +1,14 @@
 import pygame
+import json
+
 from game.enemy import Enemy
 from game.wave import Wave
 from game.tower import Tower
+from game.enemy_factory import create_enemy
+from ui.hud import HUD
+from ui.tower_select import TowerSelectUI
+
 pygame.init()
-
-font = pygame.font.Font(None, 36)
-big_font = pygame.font.Font(None, 100)
-
-base_health = 100
-game_over = False
 
 WIDTH = 1000
 HEIGHT = 700
@@ -18,6 +18,86 @@ pygame.display.set_caption("Cyber Defense")
 
 clock = pygame.time.Clock()
 
+
+# GAME STATE
+
+base_health = 100
+money = 100
+game_over = False
+game_completed = False
+wave_number = 0
+tower_menu_open = False
+tower_is_selected = {"value": False, "id": None}
+
+# HUD
+
+hud = HUD()
+
+
+# LOAD JSON DATA
+
+with open("project/data/towers.json", "r") as file:
+    tower_data = json.load(file)
+
+tower_types = tower_data["towers"]
+
+tower_select = TowerSelectUI(tower_types)
+
+with open("project/data/waves.json", "r") as file:
+    wave_data = json.load(file)
+
+waves = wave_data["waves"]
+
+# helper functions
+
+
+def can_place_tower(position, path, tower_menu_open):
+    mouse_x, mouse_y = position
+
+    # Don't place towers over the tower menu area
+    if tower_menu_open and mouse_y >= 600:
+        return False
+
+    # Don't place towers too close to the enemy path
+    for point in path:
+        point_x, point_y = point
+
+        dx = mouse_x - point_x
+        dy = mouse_y - point_y
+
+        distance = (dx * dx + dy * dy) ** 0.5
+
+        if distance < 40:
+            return False
+
+    return True
+
+
+def return_active_wave(wave_number):
+    wave = waves[wave_number]
+    enemy_data = wave["enemy_data"]
+    duration = wave["duration"]
+    return Wave(duration, enemy_data)
+
+
+def draw_range_preview(screen, position, tower_range):
+    # Make a transparent surface large enough for the range circle
+    range_surface = pygame.Surface((tower_range * 2, tower_range * 2), pygame.SRCALPHA)
+
+    # Draw transparent circle
+    pygame.draw.circle(
+        range_surface,
+        (70, 120, 220, 60),  # R, G, B, Alpha
+        (tower_range, tower_range),
+        tower_range,
+    )
+
+    # Position it so the center matches the mouse
+    screen.blit(range_surface, (position[0] - tower_range, position[1] - tower_range))
+
+
+# ENEMY PATH
+
 path = [
     (0, 350),
     (200, 350),
@@ -26,111 +106,163 @@ path = [
     (500, 500),
     (800, 500),
     (800, 350),
-    (1000, 350)
+    (1000, 350),
 ]
 
+
+# ACTIVE OBJECTS
+
 enemies = []
+towers = []
+wave = return_active_wave(wave_number)
 
-wave = Wave(
-    interval=1,
-    duration=60,
-    enemies=30
-)
+# for wave in waves:
+#   enemy_data = wave["enemy_data"] changing from preprocessing to active processing
 
-tower = Tower(
-    (350,250),
-    range=180,
-    damage=20,
-    cooldown=0.2
-)
+# MAIN LOOP
+
 running = True
 
 while running:
+
     dt = clock.tick(60) / 1000
 
-    # Handle window events
+    # -------------------------
+    # EVENTS
+    # -------------------------
+
     for event in pygame.event.get():
+
         if event.type == pygame.QUIT:
             running = False
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if event.button == 1 and tower_is_selected["value"]:
 
-    # Only update the game if it is not over
-    if not game_over:
+                mouse_pos = pygame.mouse.get_pos()
+
+                if can_place_tower(mouse_pos, path, tower_menu_open):
+
+                    selected_tower_data = next(
+                        tower
+                        for tower in tower_types
+                        if tower["id"] == tower_is_selected["id"]
+                    )
+
+                    if money >= selected_tower_data["cost"]:
+
+                        towers.append(
+                            Tower(
+                                mouse_pos,
+                                selected_tower_data["range"],
+                                selected_tower_data["damage"],
+                                selected_tower_data["cooldown"],
+                            )
+                        )
+                        money -= selected_tower_data["cost"]
+
+        # Open / close tower menu
+        if event.type == pygame.KEYDOWN:
+
+            if event.key == pygame.K_e:
+                tower_menu_open = not tower_menu_open
+                tower_is_selected = {"value": False, "id": None}
+                tower_select.clear_selection()
+
+        # Only let tower UI receive clicks while open
+        if tower_menu_open:
+
+            selected_tower = tower_select.handle_event(event)
+
+            if selected_tower:
+                tower_is_selected = {"value": True, "id": selected_tower}
+
+    # GAME UPDATE
+
+    if not game_over and not game_completed:
+        if wave.check_finished():
+            wave_number += 1
+            if wave_number < len(waves):
+                wave = return_active_wave(wave_number)
+            elif wave.check_finished() and len(enemies) == 0:
+                print("All waves completed")
+                game_completed = True
 
         wave.update(dt)
-        tower.update(dt,enemies)
-        # Spawn enemy
-        if wave.should_spawn_enemy():
-            enemies.append(
-                Enemy(path, speed=120, health=100)
-            )
+
+        enemy_type = wave.get_enemy_to_spawn()
+
+        if enemy_type is not None:
+            print("Spawn:", enemy_type)
+            new_enemy = create_enemy(enemy_type, path)
+            enemies.append(new_enemy)
 
             wave.enemy_spawned()
 
         # Update enemies
         for enemy in enemies:
+
             enemy.update(dt)
 
+            # Enemy reached base
             if enemy.reached_end():
                 base_health -= enemy.get_health()
+        # update towers
+        for tower in towers:
+            tower.update(dt, enemies)
 
-        # Remove enemies that reached the base
+        # Reward player for dead enemies
+        for enemy in enemies:
+
+            if enemy.is_dead():
+                wave.enemy_dead()
+                money += enemy.reward
+
+        # Remove enemies that died or reached base
         enemies = [
             enemy
             for enemy in enemies
             if not enemy.reached_end() and not enemy.is_dead()
         ]
 
-        # Stop game if base dies
+        # Game over
         if base_health <= 0:
+
             base_health = 0
             game_over = True
 
-    # Draw background
+    # DRAWING
+
     screen.fill((30, 30, 30))
 
     # Draw path
-    pygame.draw.lines(
-        screen,
-        (100, 100, 100),
-        False,
-        path,
-        30
-    )
+    pygame.draw.lines(screen, (100, 100, 100), False, path, 30)
 
     # Draw base
-    pygame.draw.rect(
-        screen,
-        (70, 120, 220),
-        (930, 300, 60, 100)
-    )
+    pygame.draw.rect(screen, (70, 120, 220), (930, 300, 60, 100))
 
     # Draw enemies
     for enemy in enemies:
         enemy.draw(screen)
+    for tower in towers:
+        tower.draw(screen)
 
-    # Draw base health
-    health_text = font.render(
-        f"Base Health: {base_health}",
-        True,
-        (255, 255, 255)
-    )
+    # Draw HUD
+    hud.draw(screen, base_health, money, game_over)
 
-    screen.blit(health_text, (20, 20))
-    tower.draw(screen)
-    # Draw game over text
-    if game_over:
-        lost_text = big_font.render(
-            "YOU LOST",
-            True,
-            (255, 0, 0)
-        )
+    # Draw tower menu only when open
+    if tower_menu_open:
+        tower_select.draw(screen, money)
 
-        lost_rect = lost_text.get_rect(
-            center=(WIDTH // 2, HEIGHT // 2)
-        )
-
-        screen.blit(lost_text, lost_rect)
+    if tower_is_selected["value"]:
+        selected_tower_data = next(
+            tower
+            for tower in tower_types
+            if tower["id"] == tower_is_selected["id"]
+                            )
+        draw_range_preview(screen, pygame.mouse.get_pos(), int(selected_tower_data["range"]))
+        pygame.draw.circle(screen, (70, 120, 220), pygame.mouse.get_pos(), 20)
 
     pygame.display.flip()
+
 
 pygame.quit()

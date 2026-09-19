@@ -1,0 +1,24 @@
+{
+  "enemies": [
+    {
+      "id": "basic",
+      "name": "Basic",
+      "health": 100,
+      "speed": 120,
+      "reward": 20,
+      "base_damage": 10,
+      "traits": [],
+      "abilities": []
+    },
+    {
+      "id": "fast",
+      "name": "Fast",
+      "health": 60,
+      "speed": 180,
+      "reward": 25,
+      "base_damage": 8,
+      "traits": [],
+      "abilities": []
+    }
+  ]
+}

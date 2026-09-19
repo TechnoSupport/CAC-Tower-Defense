@@ -1,0 +1,1 @@
+# make a projectile class that displays projectiles and detects collision. Then we can change damaging an enemy to on collision instead of just forcing it

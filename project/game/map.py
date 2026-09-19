@@ -1,0 +1,1 @@
+# eventually have a map class to one of two things, load maps from a maps.json or we can just do one map and hardcode it here

@@ -1,0 +1,40 @@
+{
+  "waves": [
+    {
+      "id": 1,
+      "duration": 60.0,
+      "enemy_data": [
+        {
+            "enemy": "basic",
+            "count": 5,
+            "interval": 1.0,
+            "delay_after": 0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "duration": 60.0,
+      "enemy_data": [
+        {
+            "enemy": "basic",
+            "count": 10,
+            "interval": 0.8,
+            "delay_after": 0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "duration": 60.0,
+      "enemy_data": [
+        {
+            "enemy": "basic",
+            "count": 15,
+            "interval": 0.5,
+            "delay_after": 0
+        }
+      ]
+    }
+  ]
+}
