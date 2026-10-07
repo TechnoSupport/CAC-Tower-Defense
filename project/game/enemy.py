@@ -1,6 +1,6 @@
 import pygame
 import math
-
+from abc import ABC, abstractmethod
 
 class Enemy:
     """
@@ -27,9 +27,11 @@ class Enemy:
         self.health = health
         self.max_health = health
         self.reward = reward
+        # Attributes
+        self.active_atributes = []
+        self.possible_attributes = ["frozen","poison"]
         # finished will be true if the enemy reaches the base.
         self.finished = False
-
     def update(self, dt):
         """
         This will update the enemy's position. Called once per frame.
@@ -99,6 +101,15 @@ class Enemy:
 
     def is_dead(self):
         if self.health <= 0:
+            return True
+        return False
+    def apply_attribute(self, attribute) -> bool:
+        if attribute in self.possible_attributes:
+            self.active_atributes.append(attribute)
+            return True
+        return False
+    def has_attribute(self, attribute) -> bool:
+        if attribute in self.active_atributes:
             return True
         return False
 
