@@ -11,13 +11,43 @@
       "abilities": []
     },
     {
-      "id": "fast",
+      "id": "fast", 
       "name": "Fast",
       "health": 60,
       "speed": 180,
       "reward": 25,
       "base_damage": 8,
       "traits": [],
+      "abilities": []
+    },
+    {
+      "id": "virus", 
+      "name": "Virus",
+      "health": 60,
+      "speed": 180,
+      "reward": 25,
+      "base_damage": 8,
+      "traits": [],
+      "abilities": []
+    },
+    {
+      "id": "honeypot", 
+      "name": "Honeypot",
+      "health": 60,
+      "speed": 180,
+      "reward": 25,
+      "base_damage": 8,
+      "traits": [],
+      "abilities": []
+    },
+    {
+      "id": "trojan_horse",
+      "name": "Trojan Horse",
+      "health": 1000,
+      "speed": 50,
+      "reward": 100,
+      "base_damage": 30,
+      "traits": ["boss"],
       "abilities": []
     }
   ]
