@@ -1,6 +1,7 @@
 import pygame
 import math
 import random
+from game.projectile import Projectile
 from abc import ABC, abstractmethod
 
 
@@ -10,7 +11,7 @@ class Tower:
     Each tower has: position, range, damage, attack cooldown
     temp: targeting options: strongest, weakest, first, random
     """
-
+    
     def __init__(self, position, range, damage, cooldown, targeting = "first"):
         self.position_x = position[0]
         self.position_y = position[1]
@@ -42,7 +43,7 @@ class Tower:
             distance = math.sqrt(dx * dx + dy * dy)
 
             if distance <= self.range:
-                enemy.damage(self.damage)
+                projectile = Projectile(self.position_x, self.position_y, 300, (dx, dy), enemy, callback=self.callback)
                 self.cooldown_timer = 0
                 return
     def attack_random(self, enemies): 
@@ -94,3 +95,7 @@ class Tower:
         pygame.draw.circle(
             screen, (70, 120, 220), (self.position_x, self.position_y), self.radius
         )
+    @abstractmethod
+    def callback(self, enemy):
+        enemy.damage(self.damage)
+        self.cooldown_timer = 0
