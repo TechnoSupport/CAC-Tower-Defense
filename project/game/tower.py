@@ -86,13 +86,13 @@ class Tower:
             y=self.position_y,
             speed=300,
             target=target,
-            callback=self.projectile_hit,
+            callback=self.callback,
         )
 
         self.projectiles.append(projectile)
         self.cooldown_timer = 0
 
-    def projectile_hit(self, enemy):
+    def callback(self, enemy):
         if not enemy.is_dead():
             enemy.damage(self.damage)
 
