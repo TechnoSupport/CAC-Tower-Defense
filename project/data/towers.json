@@ -23,6 +23,15 @@
       "range": 140,
       "damage": 10,
       "cooldown": 0.25
+    },
+    {
+      "id": "freeze",
+      "name": "Freeze",
+      "cost": 100,
+      "range": 75,
+      "damage": 5,
+      "cooldown": 1.5,
+      "subclass": true
     }
   ]
 }

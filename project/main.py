@@ -7,6 +7,7 @@ from game.tower import Tower
 from game.enemy_factory import create_enemy
 from ui.hud import HUD
 from ui.tower_select import TowerSelectUI
+from game.towers.freeze_tower import freeze_tower
 
 pygame.init()
 
@@ -149,7 +150,16 @@ while running:
                     )
 
                     if money >= selected_tower_data["cost"]:
-
+                        if selected_tower_data["subclass"]:
+                            if selected_tower_data["id"] == "freeze":
+                                towers.append(
+                                    freeze_tower(
+                                        mouse_pos,
+                                        selected_tower_data["range"],
+                                        selected_tower_data["damage"],
+                                        selected_tower_data["cooldown"],
+                                    )
+                                )
                         towers.append(
                             Tower(
                                 mouse_pos,
