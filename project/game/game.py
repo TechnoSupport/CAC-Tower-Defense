@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 import pygame
-
+from game.map import Map
 from game.enemy_factory import create_enemy
 from game.tower import Tower
 from game.towers.freeze_tower import freeze_tower as FreezeTower
@@ -387,42 +387,44 @@ class Game:
         )
 
     def draw_world(self):
-        self.screen.fill(
-            (
-                30,
-                30,
-                30,
-            )
-        )
+        Map(self.screen).draw()
+        #pygame.sprite.sprite
+        # self.screen.fill(
+        #     (
+        #         30,
+        #         30,
+        #         30,
+        #     )
+        # )
 
-        # Path
-        pygame.draw.lines(
-            self.screen,
-            (
-                100,
-                100,
-                100,
-            ),
-            False,
-            self.path,
-            30,
-        )
+        # # Path
+        # pygame.draw.lines(
+        #     self.screen,
+        #     (
+        #         100,
+        #         100,
+        #         100,
+        #     ),
+        #     False,
+        #     self.path,
+        #     30,
+        # )
 
-        # Base
-        pygame.draw.rect(
-            self.screen,
-            (
-                70,
-                120,
-                220,
-            ),
-            (
-                930,
-                300,
-                60,
-                100,
-            ),
-        )
+        # # Base
+        # pygame.draw.rect(
+        #     self.screen,
+        #     (
+        #         70,
+        #         120,
+        #         220,
+        #     ),
+        #     (
+        #         930,
+        #         300,
+        #         60,
+        #         100,
+        #     ),
+        # )
 
     def draw_objects(self):
         for enemy in self.enemies:
