@@ -1,96 +1,111 @@
-import pygame
 import math
 import random
-from abc import ABC, abstractmethod
+
+import pygame
+
+from game.projectile import Projectile
 
 
 class Tower:
-    """
-    Represents one tower.
-    Each tower has: position, range, damage, attack cooldown
-    temp: targeting options: strongest, weakest, first, random
-    """
-
-    def __init__(self, position, range, damage, cooldown, targeting = "first"):
+    def __init__(
+        self,
+        position,
+        range,
+        damage,
+        cooldown,
+        targeting="first",
+    ):
         self.position_x = position[0]
         self.position_y = position[1]
 
         self.range = range
         self.damage = damage
-
         self.cooldown = cooldown
         self.cooldown_timer = 0
-        #targeting
+
         self.targeting = targeting
-        # Temporary size until we use sprites
         self.radius = 20
 
+        # Keep every active projectile.
+        self.projectiles = []
+
     def update(self, dt, enemies):
+        self.cooldown_timer += dt
+
         if self.cooldown_timer >= self.cooldown:
-            self.attack_first(enemies)
+            self.attack(enemies)
+
+        # Update projectiles and remove finished ones.
+        for projectile in self.projectiles[:]:
+            finished = projectile.update(dt)
+
+            if finished:
+                self.projectiles.remove(projectile)
+
+    def attack(self, enemies):
+        attackable = []
+
+        for enemy in enemies:
+            if enemy.is_dead():
+                continue
+
+            enemy_x, enemy_y = enemy.get_pos()
+
+            distance = math.hypot(
+                enemy_x - self.position_x,
+                enemy_y - self.position_y,
+            )
+
+            if distance <= self.range:
+                attackable.append(enemy)
+
+        if not attackable:
+            return
+
+        if self.targeting == "random":
+            target = random.choice(attackable)
+
+        elif self.targeting == "strongest":
+            target = max(
+                attackable,
+                key=lambda enemy: enemy.get_health(),
+            )
+
+        elif self.targeting == "weakest":
+            target = min(
+                attackable,
+                key=lambda enemy: enemy.get_health(),
+            )
+
         else:
-            self.cooldown_timer += dt
+            # First enemy in the supplied enemy list.
+            target = attackable[0]
 
-    def attack_first(self, enemies):
-        for enemy in enemies:
-
-            pos = enemy.get_pos()
-
-            dx = pos[0] - self.position_x
-            dy = pos[1] - self.position_y
-
-            distance = math.sqrt(dx * dx + dy * dy)
-
-            if distance <= self.range:
-                enemy.damage(self.damage)
-                self.cooldown_timer = 0
-                return
-    def attack_random(self, enemies): 
-        for enemy in enemies: 
-            attackable_enemies = []
-            pos = enemy.get_pos()
-            dx = pos[0] - self.position_x
-            dy = pos[1] - self.position_y
-            distance = math.sqrt(dx * dx + dy * dy)
-            if distance <= self.range:
-                attackable_enemies.append(enemy)
-            if len(attackable_enemies) == 0: 
-                return None
-        attackable_enemies[random.randint(0,len(attackable_enemies)-1)].damage(self.damage)
-    def attack_strongest(self, enemies): 
-        for enemy in enemies: 
-            pos = enemy.get_pos()
-            dx = pos[0] - self.position_x
-            dy = pos[1] - self.position_y
-            distance = math.sqrt(dx * dx + dy * dy)
-            ch = 0
-            strongest_enemy = None
-            if distance <= self.range:
-                if enemy.get_health() > ch:
-                    strongest_enemy = enemy
-                    ch = enemy.get_health()
-        if strongest_enemy:
-            strongest_enemy.damage(self.damage)
-    def attack_weakest(self,enemies): 
-        for enemy in enemies:
-            pos = enemy.get_pos()
-            dx = pos[0] - self.position_x
-            dy = pos[1] - self.position_y
-            distance = math.sqrt(dx * dx + dy * dy)
-            ch = 0
-            weakest_enemy = None
-            if distance <= self.range:
-                if enemy.get_health() < ch or ch == 0:
-                    weakest_enemy = enemy
-                    ch = enemy.get_health()
-        if weakest_enemy:
-            weakest_enemy.damage(self.damage)
-    def draw(self, screen):
-        """
-        Draws the tower.
-        Temporary circle until sprites are added.
-        """
-
-        pygame.draw.circle(
-            screen, (70, 120, 220), (self.position_x, self.position_y), self.radius
+        projectile = Projectile(
+            x=self.position_x,
+            y=self.position_y,
+            speed=300,
+            target=target,
+            callback=self.callback,
         )
+
+        self.projectiles.append(projectile)
+        self.cooldown_timer = 0
+
+    def callback(self, enemy):
+        if not enemy.is_dead():
+            enemy.damage(self.damage)
+
+    def draw(self, screen):
+        pygame.draw.circle(
+            screen,
+            (70, 120, 220),
+            (
+                int(self.position_x),
+                int(self.position_y),
+            ),
+            self.radius,
+        )
+
+        for projectile in self.projectiles:
+            projectile.draw(screen)

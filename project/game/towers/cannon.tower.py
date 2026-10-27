@@ -5,3 +5,4 @@ class cannon_tower(Tower):
         super().__init__(position, range, damage, cooldown, targeting)
     def draw():
         pass
+    

@@ -28,32 +28,59 @@ class Enemy:
         self.max_health = health
         self.reward = reward
         # Attributes
-        self.active_atributes = []
+        self.active_attributes = []
         self.possible_attributes = ["frozen","poison"]
+        self.freeze_timer = 0.0
         # finished will be true if the enemy reaches the base.
         self.finished = False
     def update(self, dt):
         """
-        This will update the enemy's position. Called once per frame.
-        dt: delta time - how much time has passed since last frame.
-        ie. dt = 0.016 - 16 milliseconds, roughly one frame.
+        Update the enemy once per frame.
+
+        dt is measured in seconds.
         """
+
         if self.finished:
             return
+
         if self.path_index >= len(self.path):
             self.finished = True
             return
 
-        target_x, target_y = self.path[self.path_index]
+        if self.freeze_timer > 0:
+            self.freeze_timer = max(
+                0.0,
+                self.freeze_timer - dt,
+            )
+
+            movement_speed = 0
+
+            if self.freeze_timer == 0:
+                if "frozen" in self.active_attributes:
+                    self.active_attributes.remove(
+                        "frozen"
+                    )
+        else:
+            movement_speed = self.speed
+
+        target_x, target_y = self.path[
+            self.path_index
+        ]
 
         dx = target_x - self.x
         dy = target_y - self.y
-        distance = math.sqrt(dx * dx + dy * dy)
+
+        distance = math.hypot(
+            dx,
+            dy,
+        )
 
         if distance == 0:
             self.path_index += 1
             return
-        move_distance = self.speed * dt
+
+        move_distance = movement_speed * dt
+
         if move_distance >= distance:
             self.x = target_x
             self.y = target_y
@@ -62,13 +89,19 @@ class Enemy:
             direction_x = dx / distance
             direction_y = dy / distance
 
-            self.x += direction_x * move_distance
-            self.y += direction_y * move_distance
+            self.x += (
+                direction_x
+                * move_distance
+            )
 
+            self.y += (
+                direction_y
+                * move_distance
+            )
     def draw(self, screen):
         """
         draws enemy on the game window
-        for now im gonna use a red circle, but later we will use sprites.
+        for now it will be a red circle, but later we will use sprites.
         """
         health_ratio = self.health / self.max_health
         bar_width = 60
@@ -109,9 +142,17 @@ class Enemy:
             return True
         return False
     def has_attribute(self, attribute) -> bool:
-        if attribute in self.active_atributes:
+        if attribute in self.active_attributes:
             return True
         return False
+    def freeze(self, duration):
+        self.freeze_timer = max(
+            self.freeze_timer,
+            duration,
+        )
+
+        if "frozen" not in self.active_attributes:
+            self.active_attributes.append("frozen")
 
     def reached_end(self):
         """
