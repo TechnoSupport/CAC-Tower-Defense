@@ -52,20 +52,23 @@ class Game:
         self.towers = []
 
         # Enemy path
+        # Updated enemy path (centered on track)
+# Updated enemy path (centered on track)
+# Enemy path: (X = horizontal position, Y = vertical position)
         self.path = [
-            (0, 350),
-            (200, 350),
-            (200, 150),
-            (500, 150),
-            (500, 500),
-            (800, 500),
-            (800, 350),
-            (1000, 350),
+            (0, 350),      # Entrance (X=0, Y=355)
+            (195, 350),    # Turn 1: Stop going right at X=180, prepare to move UP
+            (195, 150),    # Turn 2: Move UP to Y=150, prepare to move RIGHT
+            (415, 150),    # Turn 3: Move RIGHT to X=415, prepare to move DOWN
+            (415, 545),    # Turn 4: Move DOWN to Y=550, prepare to move RIGHT
+            (690, 545),    # Turn 5: Move RIGHT to X=710, prepare to move UP
+            (690, 280),    # Turn 6: Move UP to Y=275, prepare to move RIGHT
+            (1000, 280),   # Exit right edge (X=1000, Y=275)
         ]
 
         # UI
         self.hud = HUD()
-
+        self.map = Map(self.screen)
         # Load configuration
         self.tower_types = self.load_json(
             "towers.json"
@@ -387,7 +390,7 @@ class Game:
         )
 
     def draw_world(self):
-        Map(self.screen).draw()
+        self.map.draw()
         #pygame.sprite.sprite
         # self.screen.fill(
         #     (
