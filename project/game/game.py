@@ -436,10 +436,18 @@ class Game:
             )
 
         for tower in self.towers:
-            tower.draw(
-                self.screen
-            )
+            tower.draw(self.screen)
 
+        mouse_x, mouse_y = pygame.mouse.get_pos()
+
+        hovered_tower = self.tower_panel.find_hovered_tower(
+            mouse_x, mouse_y, self.towers
+        )
+
+        self.tower_panel.draw_tower_hover(
+            self.screen, hovered_tower
+        )
+    
     def draw_ui(self):
         self.hud.draw(
             self.screen,
