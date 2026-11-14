@@ -1,3 +1,4 @@
+
 import json
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from game.towers.freeze_tower import freeze_tower as FreezeTower
 from game.wave import Wave
 from ui.hud import HUD
 from ui.tower_select import TowerSelectUI
+from ui.tower_panel import TowerPanel
 
 
 class Game:
@@ -50,6 +52,8 @@ class Game:
         # Active game objects
         self.enemies = []
         self.towers = []
+
+        self.tower_panel = TowerPanel(self.towers, None)
 
         # Enemy path
         # Updated enemy path (centered on track)
@@ -226,15 +230,20 @@ class Game:
                 self.selected_tower_id = None
                 self.tower_select.clear_selection()
 
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            if (
-                event.button == 1
-                and self.selected_tower_id
-                is not None
-            ):
-                self.place_selected_tower(
-                    pygame.mouse.get_pos()
-                )
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            clicked_tower = self.tower_panel.find_hovered_tower(
+                event.pos[0], event.pos[1], self.towers
+            )
+
+            if clicked_tower is not None:
+                if self.tower_panel.selected_tower is clicked_tower:
+                    self.tower_panel.selected_tower = None
+                else:
+                    self.tower_panel.selected_tower = clicked_tower
+            elif self.selected_tower_id is not None:
+                self.place_selected_tower(event.pos)
+            else:
+                self.tower_panel.selected_tower = None
 
         # Only send events to the tower menu
         # while the menu is open.
@@ -431,9 +440,7 @@ class Game:
 
     def draw_objects(self):
         for enemy in self.enemies:
-            enemy.draw(
-                self.screen
-            )
+            enemy.draw(self.screen)
 
         for tower in self.towers:
             tower.draw(self.screen)
@@ -486,6 +493,8 @@ class Game:
                 mouse_position,
                 20,
             )
+
+        self.tower_panel.draw_stats_panel(self.screen)
 
     def draw(self):
         self.draw_world()
