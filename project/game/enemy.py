@@ -8,7 +8,7 @@ class Enemy:
     position, health, speed, and follows a list of path points.
     """
 
-    def __init__(self, path, reward=10, health=10, speed=100):
+    def __init__(self, path, reward=10, health=10, speed=100, path_index=1, pos=None):
         """
         runs whenever we create a new enemy
         ie. enemy = Enemy(path, speed=120)
@@ -18,7 +18,8 @@ class Enemy:
         # Save path, movement speed, and start enemy at the first point in the declared path
         self.path = path
         self.speed = speed
-        self.x, self.y = self.path[0]
+        if not pos: pos = self.path[0]
+        self.x, self.y = pos
         # first point is where we started so first target is path[1]
         self.path_index = 1
 
@@ -153,7 +154,8 @@ class Enemy:
 
         if "frozen" not in self.active_attributes:
             self.active_attributes.append("frozen")
-
+    def get_path_info(self):
+        return self.x, self.y, self.path, self.path_index
     def reached_end(self):
         """
         returns true if the enemy reaches end.
