@@ -3,8 +3,8 @@
     {
       "id": "basic",
       "name": "Basic",
-      "health": 100,
-      "speed": 120,
+      "health": 0.1,
+      "speed": 200,
       "reward": 20,
       "base_damage": 10,
       "traits": [],

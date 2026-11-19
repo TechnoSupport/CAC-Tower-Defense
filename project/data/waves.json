@@ -6,8 +6,8 @@
       "enemy_data": [
         {
             "enemy": "basic",
-            "count": 5,
-            "interval": 1.0,
+            "count": 500,
+            "interval": 0.2,
             "delay_after": 0
         }
       ]

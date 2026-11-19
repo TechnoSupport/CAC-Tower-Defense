@@ -1,3 +1,4 @@
+
 import json
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from game.towers.freeze_tower import freeze_tower as FreezeTower
 from game.wave import Wave
 from ui.hud import HUD
 from ui.tower_select import TowerSelectUI
+from ui.tower_panel import TowerPanel
 
 
 class Game:
@@ -51,21 +53,26 @@ class Game:
         self.enemies = []
         self.towers = []
 
+        self.tower_panel = TowerPanel(self.towers, None)
+
         # Enemy path
+        # Updated enemy path (centered on track)
+# Updated enemy path (centered on track)
+# Enemy path: (X = horizontal position, Y = vertical position)
         self.path = [
-            (0, 350),
-            (200, 350),
-            (200, 150),
-            (500, 150),
-            (500, 500),
-            (800, 500),
-            (800, 350),
-            (1000, 350),
+            (0, 350),      # Entrance (X=0, Y=355)
+            (195, 350),    # Turn 1: Stop going right at X=180, prepare to move UP
+            (195, 150),    # Turn 2: Move UP to Y=150, prepare to move RIGHT
+            (415, 150),    # Turn 3: Move RIGHT to X=415, prepare to move DOWN
+            (415, 545),    # Turn 4: Move DOWN to Y=550, prepare to move RIGHT
+            (690, 545),    # Turn 5: Move RIGHT to X=710, prepare to move UP
+            (690, 280),    # Turn 6: Move UP to Y=275, prepare to move RIGHT
+            (1000, 280),   # Exit right edge (X=1000, Y=275)
         ]
 
         # UI
         self.hud = HUD()
-
+        self.map = Map(self.screen)
         # Load configuration
         self.tower_types = self.load_json(
             "towers.json"
@@ -223,15 +230,20 @@ class Game:
                 self.selected_tower_id = None
                 self.tower_select.clear_selection()
 
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            if (
-                event.button == 1
-                and self.selected_tower_id
-                is not None
-            ):
-                self.place_selected_tower(
-                    pygame.mouse.get_pos()
-                )
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            clicked_tower = self.tower_panel.find_hovered_tower(
+                event.pos[0], event.pos[1], self.towers
+            )
+
+            if clicked_tower is not None:
+                if self.tower_panel.selected_tower is clicked_tower:
+                    self.tower_panel.selected_tower = None
+                else:
+                    self.tower_panel.selected_tower = clicked_tower
+            elif self.selected_tower_id is not None:
+                self.place_selected_tower(event.pos)
+            else:
+                self.tower_panel.selected_tower = None
 
         # Only send events to the tower menu
         # while the menu is open.
@@ -387,7 +399,7 @@ class Game:
         )
 
     def draw_world(self):
-        Map(self.screen).draw()
+        self.map.draw()
         #pygame.sprite.sprite
         # self.screen.fill(
         #     (
@@ -428,15 +440,21 @@ class Game:
 
     def draw_objects(self):
         for enemy in self.enemies:
-            enemy.draw(
-                self.screen
-            )
+            enemy.draw(self.screen)
 
         for tower in self.towers:
-            tower.draw(
-                self.screen
-            )
+            tower.draw(self.screen)
 
+        mouse_x, mouse_y = pygame.mouse.get_pos()
+
+        hovered_tower = self.tower_panel.find_hovered_tower(
+            mouse_x, mouse_y, self.towers
+        )
+
+        self.tower_panel.draw_tower_hover(
+            self.screen, hovered_tower
+        )
+    
     def draw_ui(self):
         self.hud.draw(
             self.screen,
@@ -475,6 +493,8 @@ class Game:
                 mouse_position,
                 20,
             )
+
+        self.tower_panel.draw_stats_panel(self.screen)
 
     def draw(self):
         self.draw_world()

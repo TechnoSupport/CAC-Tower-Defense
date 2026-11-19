@@ -84,7 +84,7 @@ class Tower:
         projectile = Projectile(
             x=self.position_x,
             y=self.position_y,
-            speed=300,
+            speed=500,
             target=target,
             callback=self.callback,
         )
