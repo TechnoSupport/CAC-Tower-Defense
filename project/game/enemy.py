@@ -1,6 +1,7 @@
 import pygame
 import math
 from abc import ABC, abstractmethod
+from game.sprites import load_sprite
 
 class Enemy:
     """
@@ -22,7 +23,7 @@ class Enemy:
         self.x, self.y = pos
         # first point is where we started so first target is path[1]
         self.path_index = 1
-
+        self.angle = 0
         # replace with image/sprite at later date.
         self.radius = 15
         self.health = health
@@ -81,7 +82,8 @@ class Enemy:
             return
 
         move_distance = movement_speed * dt
-
+        if move_distance > 0:
+            self.angle = math.degrees(math.atan2(-dy, dx)) - 90
         if move_distance >= distance:
             self.x = target_x
             self.y = target_y
@@ -104,15 +106,20 @@ class Enemy:
         draws enemy on the game window
         for now it will be a red circle, but later we will use sprites.
         """
+    
         health_ratio = self.health / self.max_health
         bar_width = 60
+        sprite = load_sprite("Bug default0.png", self.radius * 2)
+        center = (int(self.x), int(self.y))
+        rotated_sprite = pygame.transform.rotate(sprite, self.angle)
+        screen.blit(rotated_sprite, rotated_sprite.get_rect(center=center))
 
-        pygame.draw.circle(
-            screen, (220, 70, 70), (int(self.x), int(self.y)), self.radius  # red
-        )
-        pygame.draw.rect(
-            screen, (100, 100, 100), (int(self.x - 30), int(self.y - 30), bar_width, 10)
-        )
+        # pygame.draw.circle(
+        #     screen, (220, 70, 70), (int(self.x), int(self.y)), self.radius  # red
+        # )
+        # pygame.draw.rect(
+        #     screen, (100, 100, 100), (int(self.x - 30), int(self.y - 30), bar_width, 10)
+        # ) prior placeholder
         pygame.draw.rect(
             screen,
             (220, 70, 70),

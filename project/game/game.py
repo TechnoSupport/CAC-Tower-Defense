@@ -52,7 +52,7 @@ class Game:
         # Active game objects
         self.enemies = []
         self.towers = []
-
+        
         self.tower_panel = TowerPanel(self.towers, None)
 
         # Enemy path
