@@ -4,6 +4,7 @@ import random
 import pygame
 
 from game.projectile import Projectile
+from game.sprites import load_sprite
 
 
 class Tower:
@@ -97,15 +98,10 @@ class Tower:
             enemy.damage(self.damage)
 
     def draw(self, screen):
-        pygame.draw.circle(
-            screen,
-            (70, 120, 220),
-            (
-                int(self.position_x),
-                int(self.position_y),
-            ),
-            self.radius,
-        )
+        sprite = load_sprite("server tower defult0.png", self.radius * 2)
+        
+        center = (int(self.position_x), int(self.position_y))
+        screen.blit(sprite, sprite.get_rect(center=center))
 
         for projectile in self.projectiles:
             projectile.draw(screen)

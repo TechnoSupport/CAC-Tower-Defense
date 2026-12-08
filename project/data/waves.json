@@ -1,40 +1,131 @@
 {
   "waves": [
-    {
-      "id": 1,
-      "duration": 60.0,
-      "enemy_data": [
-        {
-            "enemy": "basic",
-            "count": 500,
-            "interval": 0.2,
-            "delay_after": 0
-        }
-      ]
-    },
-    {
-      "id": 2,
-      "duration": 60.0,
-      "enemy_data": [
-        {
-            "enemy": "basic",
-            "count": 10,
-            "interval": 0.8,
-            "delay_after": 0
-        }
-      ]
-    },
-    {
-      "id": 3,
-      "duration": 60.0,
-      "enemy_data": [
-        {
-            "enemy": "basic",
-            "count": 15,
-            "interval": 0.5,
-            "delay_after": 0
-        }
-      ]
-    }
+    {"id": 1, "duration": 60.0, "enemy_data": [
+      {"enemy": "basic", "count": 10, "interval": 1.2, "delay_after": 0}
+    ]},
+    {"id": 2, "duration": 60.0, "enemy_data": [
+      {"enemy": "basic", "count": 15, "interval": 0.95, "delay_after": 0}
+    ]},
+    {"id": 3, "duration": 60.0, "enemy_data": [
+      {"enemy": "basic", "count": 10, "interval": 0.9, "delay_after": 2.0},
+      {"enemy": "fast", "count": 4, "interval": 1.2, "delay_after": 0}
+    ]},
+    {"id": 4, "duration": 60.0, "enemy_data": [
+      {"enemy": "fast", "count": 6, "interval": 0.95, "delay_after": 2.0},
+      {"enemy": "basic", "count": 15, "interval": 0.6, "delay_after": 0}
+    ]},
+    {"id": 5, "duration": 60.0, "enemy_data": [
+      {"enemy": "basic", "count": 14, "interval": 0.7, "delay_after": 3.0},
+      {"enemy": "virus", "count": 3, "interval": 2.0, "delay_after": 0}
+    ]},
+    {"id": 6, "duration": 60.0, "enemy_data": [
+      {"enemy": "virus", "count": 4, "interval": 1.7, "delay_after": 2.0},
+      {"enemy": "fast", "count": 9, "interval": 0.75, "delay_after": 0}
+    ]},
+    {"id": 7, "duration": 60.0, "enemy_data": [
+      {"enemy": "encrypted_packets", "count": 3, "interval": 2.2, "delay_after": 3.0},
+      {"enemy": "basic", "count": 20, "interval": 0.55, "delay_after": 0}
+    ]},
+    {"id": 8, "duration": 60.0, "enemy_data": [
+      {"enemy": "fast", "count": 10, "interval": 0.7, "delay_after": 2.0},
+      {"enemy": "encrypted_packets", "count": 5, "interval": 1.5, "delay_after": 0}
+    ]},
+    {"id": 9, "duration": 60.0, "enemy_data": [
+      {"enemy": "virus", "count": 5, "interval": 1.4, "delay_after": 2.0},
+      {"enemy": "logic_bomb", "count": 3, "interval": 2.2, "delay_after": 0}
+    ]},
+    {"id": 10, "duration": 60.0, "enemy_data": [
+      {"enemy": "basic", "count": 18, "interval": 0.45, "delay_after": 1.5},
+      {"enemy": "encrypted_packets", "count": 5, "interval": 1.25, "delay_after": 2.0},
+      {"enemy": "logic_bomb", "count": 4, "interval": 1.55, "delay_after": 0}
+    ]},
+    {"id": 11, "duration": 60.0, "enemy_data": [
+      {"enemy": "basic", "count": 22, "interval": 0.65, "delay_after": 1.5},
+      {"enemy": "fast", "count": 12, "interval": 0.65, "delay_after": 0}
+    ]},
+    {"id": 12, "duration": 60.0, "enemy_data": [
+      {"enemy": "polymorphic_malware", "count": 2, "interval": 3.0, "delay_after": 4.0},
+      {"enemy": "fast", "count": 12, "interval": 0.65, "delay_after": 0}
+    ]},
+    {"id": 13, "duration": 60.0, "enemy_data": [
+      {"enemy": "encrypted_packets", "count": 7, "interval": 1.25, "delay_after": 2.0},
+      {"enemy": "virus", "count": 7, "interval": 1.2, "delay_after": 0}
+    ]},
+    {"id": 14, "duration": 60.0, "enemy_data": [
+      {"enemy": "logic_bomb", "count": 5, "interval": 1.65, "delay_after": 2.0},
+      {"enemy": "polymorphic_malware", "count": 3, "interval": 2.4, "delay_after": 0}
+    ]},
+    {"id": 15, "duration": 60.0, "enemy_data": [
+      {"enemy": "ransomeware", "count": 1, "interval": 1.0, "delay_after": 4.0},
+      {"enemy": "fast", "count": 16, "interval": 0.55, "delay_after": 2.0},
+      {"enemy": "virus", "count": 5, "interval": 1.2, "delay_after": 0}
+    ]},
+    {"id": 16, "duration": 60.0, "enemy_data": [
+      {"enemy": "basic", "count": 26, "interval": 0.43, "delay_after": 2.0},
+      {"enemy": "encrypted_packets", "count": 8, "interval": 1.15, "delay_after": 0}
+    ]},
+    {"id": 17, "duration": 60.0, "enemy_data": [
+      {"enemy": "polymorphic_malware", "count": 4, "interval": 2.2, "delay_after": 2.5},
+      {"enemy": "fast", "count": 18, "interval": 0.5, "delay_after": 0}
+    ]},
+    {"id": 18, "duration": 60.0, "enemy_data": [
+      {"enemy": "logic_bomb", "count": 7, "interval": 1.4, "delay_after": 2.0},
+      {"enemy": "encrypted_packets", "count": 8, "interval": 1.1, "delay_after": 0}
+    ]},
+    {"id": 19, "duration": 60.0, "enemy_data": [
+      {"enemy": "ransomeware", "count": 2, "interval": 5.0, "delay_after": 3.0},
+      {"enemy": "virus", "count": 8, "interval": 1.0, "delay_after": 1.5},
+      {"enemy": "fast", "count": 14, "interval": 0.45, "delay_after": 0}
+    ]},
+    {"id": 20, "duration": 60.0, "enemy_data": [
+      {"enemy": "trojan_horse", "count": 1, "interval": 1.0, "delay_after": 5.0},
+      {"enemy": "basic", "count": 18, "interval": 0.65, "delay_after": 0}
+    ]},
+    {"id": 21, "duration": 60.0, "enemy_data": [
+      {"enemy": "fast", "count": 20, "interval": 0.5, "delay_after": 2.0},
+      {"enemy": "virus", "count": 10, "interval": 1.0, "delay_after": 0}
+    ]},
+    {"id": 22, "duration": 60.0, "enemy_data": [
+      {"enemy": "encrypted_packets", "count": 12, "interval": 0.9, "delay_after": 2.0},
+      {"enemy": "logic_bomb", "count": 8, "interval": 1.15, "delay_after": 0}
+    ]},
+    {"id": 23, "duration": 60.0, "enemy_data": [
+      {"enemy": "polymorphic_malware", "count": 6, "interval": 1.85, "delay_after": 2.0},
+      {"enemy": "basic", "count": 28, "interval": 0.38, "delay_after": 0}
+    ]},
+    {"id": 24, "duration": 60.0, "enemy_data": [
+      {"enemy": "ransomeware", "count": 2, "interval": 4.0, "delay_after": 2.0},
+      {"enemy": "encrypted_packets", "count": 10, "interval": 0.95, "delay_after": 1.5},
+      {"enemy": "fast", "count": 18, "interval": 0.42, "delay_after": 0}
+    ]},
+    {"id": 25, "duration": 60.0, "enemy_data": [
+      {"enemy": "trojan_horse", "count": 1, "interval": 1.0, "delay_after": 4.0},
+      {"enemy": "virus", "count": 10, "interval": 0.85, "delay_after": 1.5},
+      {"enemy": "logic_bomb", "count": 6, "interval": 1.15, "delay_after": 0}
+    ]},
+    {"id": 26, "duration": 60.0, "enemy_data": [
+      {"enemy": "fast", "count": 26, "interval": 0.4, "delay_after": 2.0},
+      {"enemy": "basic", "count": 34, "interval": 0.34, "delay_after": 0}
+    ]},
+    {"id": 27, "duration": 60.0, "enemy_data": [
+      {"enemy": "polymorphic_malware", "count": 7, "interval": 1.65, "delay_after": 1.5},
+      {"enemy": "encrypted_packets", "count": 12, "interval": 0.8, "delay_after": 0}
+    ]},
+    {"id": 28, "duration": 60.0, "enemy_data": [
+      {"enemy": "ransomeware", "count": 3, "interval": 3.5, "delay_after": 2.0},
+      {"enemy": "logic_bomb", "count": 10, "interval": 0.95, "delay_after": 1.0},
+      {"enemy": "fast", "count": 22, "interval": 0.38, "delay_after": 0}
+    ]},
+    {"id": 29, "duration": 60.0, "enemy_data": [
+      {"enemy": "virus", "count": 12, "interval": 0.75, "delay_after": 1.5},
+      {"enemy": "polymorphic_malware", "count": 8, "interval": 1.45, "delay_after": 1.5},
+      {"enemy": "encrypted_packets", "count": 12, "interval": 0.75, "delay_after": 0}
+    ]},
+    {"id": 30, "duration": 60.0, "enemy_data": [
+      {"enemy": "trojan_horse", "count": 2, "interval": 4.0, "delay_after": 3.0},
+      {"enemy": "fast", "count": 18, "interval": 0.4, "delay_after": 1.5},
+      {"enemy": "ransomeware", "count": 2, "interval": 3.0, "delay_after": 2.0},
+      {"enemy": "polymorphic_malware", "count": 6, "interval": 1.5, "delay_after": 0}
+    ]}
   ]
 }
