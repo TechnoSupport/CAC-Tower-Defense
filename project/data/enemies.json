@@ -3,12 +3,13 @@
     {
       "id": "basic",
       "name": "Basic",
-      "health": 30,
+      "health": 0.1,
       "speed": 200,
       "reward": 20,
       "base_damage": 10,
       "traits": [],
-      "spawn": []
+      "spawn": [],
+      "subclass": false
     },
     {
       "id": "fast", 
@@ -18,7 +19,8 @@
       "reward": 25,
       "base_damage": 8,
       "traits": [],
-      "spawn": []
+      "spawn": [],
+      "subclass": false
     },
     {
       "id": "virus", 
@@ -28,7 +30,8 @@
       "reward": 25,
       "base_damage": 10,
       "traits": [],
-      "spawn": ["mp4","mp3","txt"]
+      "spawn": ["mp4","mp3","txt"],
+      "subclass": true
     },
     {
       "id": "encrypted_packets", 
@@ -38,7 +41,8 @@
       "reward": 25,
       "base_damage": 10,
       "traits": ["encrypted"],
-      "spawn": ["mp4","mp4"]
+      "spawn": ["mp4","mp4"],
+      "subclass": false
     },
     {
       "id": "logic_bomb",
@@ -48,7 +52,8 @@
       "reward": 25,
       "base_damage": 15,
       "traits": ["explode"],
-      "spawn": ["encrypted_packet"]
+      "spawn": ["encrypted_packet"],
+      "subclass": false
     },
     {
       "id": "ransomeware",
@@ -58,7 +63,8 @@
       "reward": 40,
       "base_damage": 0,
       "traits": ["tower_lock"],
-      "spawn": ["encrypted_packet", "encrypted_packet", "encrypted_packet", "encrypted_packet"]
+      "spawn": ["encrypted_packet", "encrypted_packet", "encrypted_packet", "encrypted_packet"],
+      "subclass": false
     },
     {
       "id": "polymorphic_malware",
@@ -68,7 +74,8 @@
       "reward": 30,
       "base_damage": 10,
       "traits": ["regeneration"],
-      "spawn": ["virus", "virus"]
+      "spawn": ["virus", "virus"],
+      "subclass": false
     },
 
 
@@ -83,7 +90,8 @@
       "reward": 100,
       "base_damage": 30,
       "traits": [],
-      "spawn": []
+      "spawn": [],
+      "subclass": false
     }
     
   ]

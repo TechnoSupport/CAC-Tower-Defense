@@ -52,7 +52,7 @@ class Game:
         # Active game objects
         self.enemies = []
         self.towers = []
-        
+
         self.tower_panel = TowerPanel(self.towers, None)
 
         # Enemy path
@@ -299,8 +299,9 @@ class Game:
         if enemy_type is not None:
             new_enemy = create_enemy(
                 enemy_type,
+                self,
                 self.path,
-            )
+                                )
 
             self.enemies.append(
                 new_enemy
@@ -328,11 +329,11 @@ class Game:
                 self.enemies,
             )
 
-    def remove_finished_enemies(self):
+    def remove_finished_enemies(self, dt):
         remaining_enemies = []
 
         for enemy in self.enemies:
-            if enemy.is_dead():
+            if enemy.is_dead(dt):
                 self.wave.enemy_dead()
                 self.money += enemy.reward
 
@@ -353,7 +354,7 @@ class Game:
         self.update_wave(dt)
         self.update_enemies(dt)
         self.update_towers(dt)
-        self.remove_finished_enemies()
+        self.remove_finished_enemies(dt)
 
         if self.base_health <= 0:
             self.base_health = 0
@@ -502,7 +503,8 @@ class Game:
         self.draw_ui()
 
         pygame.display.flip()
-
+    def append_enemy(self, enemy):
+        self.enemies.append(enemy)
     def run(self):
         while self.running:
             dt = (

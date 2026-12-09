@@ -1,7 +1,6 @@
 import pygame
 import math
 from abc import ABC, abstractmethod
-from game.sprites import load_sprite
 
 class Enemy:
     """
@@ -9,7 +8,7 @@ class Enemy:
     position, health, speed, and follows a list of path points.
     """
 
-    def __init__(self, path, reward=10, health=10, speed=100, path_index=1, pos=None):
+    def __init__(self, path, game, reward=10, health=10, speed=100, path_index=1, pos=None):
         """
         runs whenever we create a new enemy
         ie. enemy = Enemy(path, speed=120)
@@ -18,17 +17,19 @@ class Enemy:
         """
         # Save path, movement speed, and start enemy at the first point in the declared path
         self.path = path
+        #if path_index >
         self.speed = speed
         if not pos: pos = self.path[0]
         self.x, self.y = pos
         # first point is where we started so first target is path[1]
         self.path_index = 1
-        self.angle = 0
+
         # replace with image/sprite at later date.
         self.radius = 15
         self.health = health
         self.max_health = health
         self.reward = reward
+        self.game = game
         # Attributes
         self.active_attributes = []
         self.possible_attributes = ["frozen","poison"]
@@ -82,8 +83,7 @@ class Enemy:
             return
 
         move_distance = movement_speed * dt
-        if move_distance > 0:
-            self.angle = math.degrees(math.atan2(-dy, dx)) - 90
+
         if move_distance >= distance:
             self.x = target_x
             self.y = target_y
@@ -106,20 +106,15 @@ class Enemy:
         draws enemy on the game window
         for now it will be a red circle, but later we will use sprites.
         """
-    
         health_ratio = self.health / self.max_health
         bar_width = 60
-        sprite = load_sprite("Bug default0.png", self.radius * 2)
-        center = (int(self.x), int(self.y))
-        rotated_sprite = pygame.transform.rotate(sprite, self.angle)
-        screen.blit(rotated_sprite, rotated_sprite.get_rect(center=center))
 
-        # pygame.draw.circle(
-        #     screen, (220, 70, 70), (int(self.x), int(self.y)), self.radius  # red
-        # )
-        # pygame.draw.rect(
-        #     screen, (100, 100, 100), (int(self.x - 30), int(self.y - 30), bar_width, 10)
-        # ) prior placeholder
+        pygame.draw.circle(
+            screen, (220, 70, 70), (int(self.x), int(self.y)), self.radius  # red
+        )
+        pygame.draw.rect(
+            screen, (100, 100, 100), (int(self.x - 30), int(self.y - 30), bar_width, 10)
+        )
         pygame.draw.rect(
             screen,
             (220, 70, 70),
@@ -140,7 +135,7 @@ class Enemy:
     def get_pos(self):
         return (self.x, self.y)
 
-    def is_dead(self):
+    def is_dead(self, dt=-1):
         if self.health <= 0:
             return True
         return False
