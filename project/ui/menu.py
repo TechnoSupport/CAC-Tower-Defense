@@ -48,9 +48,7 @@ def show_main_menu(screen):
         for rect, label in buttons:
             fill = (25, 83, 108) if rect.collidepoint(mouse_pos) else (19, 40, 58)
             pygame.draw.rect(screen, fill, rect, border_radius=10)
-            pygame.draw.rect(
-                screen, (65, 190, 215), rect, width=2, border_radius=10
-            )
+            pygame.draw.rect(screen, (65, 190, 215), rect, width=2, border_radius=10)
             screen.blit(label, label.get_rect(center=rect.center))
 
         pygame.display.flip()

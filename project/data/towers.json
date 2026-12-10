@@ -3,6 +3,7 @@
     {
       "id": "basic",
       "name": "Basic",
+      "sprite": "server tower defult0.png",
       "cost": 50,
       "range": 180,
       "damage": 50,
@@ -11,6 +12,7 @@
     {
       "id": "sniper",
       "name": "Sniper",
+      "sprite": "sniper tower0.png",
       "cost": 100,
       "range": 300,
       "damage": 60,
@@ -19,6 +21,7 @@
     {
       "id": "rapid",
       "name": "Rapid",
+      "sprite": "Fast tower_0.png",
       "cost": 75,
       "range": 140,
       "damage": 10,
@@ -27,6 +30,7 @@
     {
       "id": "freeze",
       "name": "Freeze",
+      "sprite": "Ice tower/ice tower0.png",
       "cost": 100,
       "range": 75,
       "damage": 5,

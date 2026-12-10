@@ -11,7 +11,7 @@
       "spawn": []
     },
     {
-      "id": "fast", 
+      "id": "fast",
       "name": "Fast",
       "health": 60,
       "speed": 180,
@@ -21,24 +21,24 @@
       "spawn": []
     },
     {
-      "id": "virus", 
+      "id": "virus",
       "name": "Virus",
       "health": 60,
       "speed": 180,
       "reward": 25,
       "base_damage": 10,
       "traits": [],
-      "spawn": ["mp4","mp3","txt"]
+      "spawn": ["mp4", "mp3", "txt"]
     },
     {
-      "id": "encrypted_packets", 
+      "id": "encrypted_packets",
       "name": "Encrypted Packets",
       "health": 100,
       "speed": 120,
       "reward": 25,
       "base_damage": 10,
       "traits": ["encrypted"],
-      "spawn": ["mp4","mp4"]
+      "spawn": ["mp4", "mp4"]
     },
     {
       "id": "logic_bomb",
@@ -58,7 +58,12 @@
       "reward": 40,
       "base_damage": 0,
       "traits": ["tower_lock"],
-      "spawn": ["encrypted_packet", "encrypted_packet", "encrypted_packet", "encrypted_packet"]
+      "spawn": [
+        "encrypted_packet",
+        "encrypted_packet",
+        "encrypted_packet",
+        "encrypted_packet"
+      ]
     },
     {
       "id": "polymorphic_malware",
@@ -71,10 +76,6 @@
       "spawn": ["virus", "virus"]
     },
 
-
-
-
-
     {
       "id": "trojan_horse",
       "name": "Trojan Horse",
@@ -84,7 +85,13 @@
       "base_damage": 30,
       "traits": [],
       "spawn": []
+    },
+    {
+      "id": "boss_30",
+      "name": "Wave 30 Boss",
+      "health": 1000,
+      "speed": 50,
+      "reward": 100
     }
-    
   ]
 }

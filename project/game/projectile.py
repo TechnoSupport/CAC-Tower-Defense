@@ -20,6 +20,7 @@ class Projectile:
         self.radius = 5
 
     def update(self, dt):
+        """Updates the projectile's position and checks for collision with its target."""
         # Remove the projectile if its target is gone.
         if self.target is None or self.target.is_dead():
             return True
@@ -28,7 +29,7 @@ class Projectile:
 
         dx = target_x - self.x
         dy = target_y - self.y
-
+        # distance formula to get the distance between the projectile and its target.
         distance = math.hypot(dx, dy)
         movement = self.speed * dt
 
@@ -47,6 +48,7 @@ class Projectile:
         return False
 
     def draw(self, screen):
+        """Draws the projectile on the screen."""
         pygame.draw.circle(
             screen,
             (0, 0, 255),

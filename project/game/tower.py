@@ -1,6 +1,5 @@
 import math
 import random
-
 import pygame
 
 from game.projectile import Projectile
@@ -8,6 +7,8 @@ from game.sprites import load_sprite
 
 
 class Tower:
+    sprite_name = "server tower defult0.png"
+
     def __init__(
         self,
         position,
@@ -31,6 +32,7 @@ class Tower:
         self.projectiles = []
 
     def update(self, dt, enemies):
+        """Updates the tower's state, including cooldown and projectiles."""
         self.cooldown_timer += dt
 
         if self.cooldown_timer >= self.cooldown:
@@ -44,6 +46,7 @@ class Tower:
                 self.projectiles.remove(projectile)
 
     def attack(self, enemies):
+        """Attacks an enemy based on the tower's targeting strategy. Currently is only set to attack the first enemy in the list, but functionality is there to target the strongest, weakest, or random enemy in range."""
         attackable = []
 
         for enemy in enemies:
@@ -94,12 +97,15 @@ class Tower:
         self.cooldown_timer = 0
 
     def callback(self, enemy):
+        """Callback function for when a projectile hits an enemy. Damages the enemy.
+        Mainly added this to expand on it further when we have other types of projectiles that do more than just damage, like freezing or poisoning.
+        """
         if not enemy.is_dead():
             enemy.damage(self.damage)
 
     def draw(self, screen):
-        sprite = load_sprite("server tower defult0.png", self.radius * 2)
-        
+        """Draws the tower and its projectiles on the screen."""
+        sprite = load_sprite(self.sprite_name, self.radius * 2)
         center = (int(self.position_x), int(self.position_y))
         screen.blit(sprite, sprite.get_rect(center=center))
 

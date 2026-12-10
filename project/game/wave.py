@@ -18,7 +18,6 @@ class Wave:
 
         # Total amount of enemies in this wave
         self.total_enemies = sum(group["count"] for group in enemy_data)
-        self.enemies_alive = self.total_enemies
         # Total spawned across the entire wave
         self.spawned_enemies = 0
 
@@ -150,10 +149,7 @@ class Wave:
 
         return max(0, self.duration - self.wave_timer)
 
-    def enemy_dead(self):
-        self.enemies_alive -= 1
-
-    def check_finished(self):
+    def check_finished(self, battlefield_clear):
         """
         Wave ends when:
 
@@ -169,7 +165,7 @@ class Wave:
             self.finished = True
             return True
 
-        if self.finished_spawning and self.enemies_alive == 0:
+        if self.finished_spawning and battlefield_clear:
             self.finished = True
             return True
 

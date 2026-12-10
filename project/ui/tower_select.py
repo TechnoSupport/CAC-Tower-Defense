@@ -1,5 +1,7 @@
 import pygame
 
+from game.sprites import load_sprite
+
 
 class TowerSelectUI:
     """
@@ -105,9 +107,15 @@ class TowerSelectUI:
             screen.blit(name_text, (rect.x + 10, rect.y + 8))
 
             screen.blit(cost_text, (rect.x + 10, rect.y + 35))
+            sprite = load_sprite(tower["sprite"], 36)
+            screen.blit(
+                sprite, sprite.get_rect(midright=(rect.right - 10, rect.centery))
+            )
 
     def get_selected_tower(self):
+        """Returns the currently selected tower."""
         return self.selected_tower
 
     def clear_selection(self):
+        """Clears the current tower selection."""
         self.selected_tower = None
